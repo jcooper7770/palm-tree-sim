@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16392e">
+<title>Palm Pruning Simulator</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<!-- Classic scripts keep direct file:// launch working. The game starts after its factories load. -->
+<script>window.PalmPruning = Object.create(null);</script>
+<script defer src="js/view.js"></script>
+<script defer src="js/scenery.js"></script>
+<script defer src="js/effects.js"></script>
+<script defer src="js/grove.js"></script>
+<script defer src="js/worker.js"></script>
+<script defer src="js/neighbor.js"></script>
+<script defer src="js/controls.js"></script>
+<script defer src="js/cleanup.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="game" aria-label="Palm pruning simulator">
+  <div id="sweat" class="sweat" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+  </div>
+  <header class="status">
+    <h1>Palm Pruning Simulator</h1>
+    <p id="level">Level 1 · 1 palm</p>
+    <div class="count" id="count" aria-live="polite">0 / 3 fronds removed</div>
+    <p id="cleanup" class="cleanup">0 on lawn · 0 / 4 carried</p>
+    <div class="energy">
+      <label for="energy">Energy</label><span id="energy-value">100 / 100</span>
+      <progress id="energy" value="100" max="100"></progress>
+    </div>
+    <div class="complaints">
+      <p id="complaints" aria-live="polite">Tim’s complaints · 0 / 4</p>
+      <p class="complaint-rule">Clear 3 fronds to remove a complaint.</p>
+    </div>
+  </header>
+  <div class="actions">
+    <button id="powers" type="button">Power-ups</button>
+    <button id="sound" type="button" aria-pressed="false">Mute</button>
+    <button id="restart" type="button">Restart</button>
+  </div>
+  <details class="controls" open>
+    <summary>Controls</summary>
+    <dl>
+      <dt>WASD</dt><dd>Walk</dd>
+      <dt>Right mouse drag</dt><dd>Orbit camera</dd>
+      <dt>Scroll</dt><dd>Zoom</dd>
+      <dt>Mouse cursor</dt><dd>Aim at a frond stem</dd>
+      <dt>Hold left mouse</dt><dd>Saw</dd>
+      <dt>E</dt><dd>Pick up, drop off, or sip</dd>
+      <dt>R</dt><dd>Restart level</dd>
+    </dl>
+  </details>
+  <div id="target" hidden>
+    <span class="reticle"></span>
+    <div class="target-label">
+      <span id="target-text"></span>
+      <progress id="cut" value="0" max="100" aria-label="Cut progress"></progress>
+    </div>
+  </div>
+  <div id="bin-marker" class="world-label" hidden>Yard waste</div>
+  <div id="lemonade-marker" class="world-label" hidden>Lemonade</div>
+  <div id="tim-marker" class="world-label" hidden>Tim</div>
+  <dialog id="tim-dialogue" class="tim-dialogue" aria-labelledby="tim-title" aria-describedby="tim-line player-reply">
+    <h2 id="tim-title">Tim, 87 · Next-door neighbor</h2>
+    <p id="tim-line"></p>
+    <div class="player-reply">
+      <strong id="reply-speaker">You</strong>
+      <p id="player-reply"></p>
+    </div>
+    <form method="dialog"><button autofocus>Continue</button></form>
+  </dialog>
+  <p id="hint" class="hint">Aim at the base of a brown frond.</p>
+  <dialog id="restart-dialog">
+    <h2>Restart this level?</h2>
+    <p>Cuts, cleanup, and energy will reset. Earned powers carry over.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Keep playing</button>
+      <button value="restart">Restart</button>
+    </form>
+  </dialog>
+  <dialog id="power-dialog" aria-labelledby="power-title">
+    <h2 id="power-title">Power-ups</h2>
+    <dl id="power-list" class="power-list"></dl>
+    <form method="dialog"><button>Back to yard</button></form>
+  </dialog>
+  <dialog id="failed" aria-labelledby="failed-title">
+    <h2 id="failed-title">Tim filed a complaint</h2>
+    <p id="failed-line"></p>
+    <p id="failed-reason"></p>
+    <p id="failed-reply" class="player-reply"></p>
+    <p class="reward">Retry this level with your earned power-ups.</p>
+    <form method="dialog"><button>Retry level</button></form>
+  </dialog>
+  <dialog id="completed">
+    <h2 id="result-title">Level complete</h2>
+    <p id="result-count"></p>
+    <p id="result-power" class="reward"></p>
+    <form method="dialog"><button id="advance" value="advance">Next level</button></form>
+  </dialog>
+</main>
+</body>
+</html>
