@@ -49,7 +49,7 @@
     const viewport = $('game');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xb8dfe4);
-    scene.fog = new THREE.FogExp2(0xc3e1df, 0.017);
+    scene.fog = new THREE.FogExp2(0xcbd9da, 0.0105);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 110);
     let renderer;
     try {
@@ -62,15 +62,22 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    const sky = PalmPruning.texture('sky');
+    sky.mapping = THREE.EquirectangularReflectionMapping;
+    scene.background = sky;
+    scene.environment = sky;
     const canvas = renderer.domElement;
 
-    scene.add(new THREE.HemisphereLight(0xfff9db, 0x91a87a, 2.1));
-    const sun = new THREE.DirectionalLight(0xffe8b9, 2.65);
+    scene.add(new THREE.HemisphereLight(0xe3edff, 0xaf9982, 1.28));
+    const sun = new THREE.DirectionalLight(0xffe4bd, 2.95);
     sun.position.set(-8, 16, 9);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 12, bottom: -10, far: 37 });
-    sun.shadow.normalBias = 0.035;
+    sun.shadow.normalBias = 0.024;
+    sun.shadow.bias = -0.00012;
     scene.add(sun, sun.target);
 
     function resize() {

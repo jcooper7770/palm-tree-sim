@@ -2,16 +2,16 @@
 
 // Palm generation and per-frond lifecycle, from decay to cut, sag, and ground settlement.
 (() => {
-  const { V, up, tau, clamp, mix, material, mesh, alignBetween, random } = PalmPruning;
+  const { V, up, tau, clamp, mix, material, mesh, alignBetween, random, surface } = PalmPruning;
 
   PalmPruning.createGrove = ({ scene, viewport }, { lemonadeTable, fitPlantingBed }, { sound, sawdust }) => {
     const crownHeight = 6.65;
-    const trunkColors = [0x958068, 0x776451, 0xb29b7c, 0xa28a6c].map(material);
-    const barkGeometry = new THREE.CylinderGeometry(1, 1.07, 1, 14);
-    const crownGeometry = new THREE.SphereGeometry(0.47, 14, 9);
-    const crownMaterial = material(0x6a7d3d);
+    const trunkSurface = surface('bark', 0xc8b9a8, 2, 2.5, 0.64);
+    trunkSurface.vertexColors = true;
+    const crownGeometry = new THREE.SphereGeometry(0.44, 24, 16);
+    const crownMaterial = surface('bark', 0x96915f, 1, 1, 0.48);
     const frondStemGeometry = new THREE.CylinderGeometry(0.85, 1, 1, 7);
-    const leafMaterial = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: 0.91 });
+    const leafMaterial = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: 0.59, metalness: 0.02 });
     const brownStem = new THREE.Color(0x95612e);
     const greenStem = new THREE.Color(0x697d37);
     const cutSurface = material(0xffd29b);
@@ -55,12 +55,10 @@
 
       const vertices = [];
       const colors = [];
-      const palette = (dry ? [0xb77c3a, 0xca8e49, 0x9b632e, 0xd7a460] : [0x4f7831, 0x668a37, 0x739945, 0x426d35]).map(hex => new THREE.Color(hex));
-      function triangle(a, b, c, color) {
-        for (const point of [a, b, c]) {
-          vertices.push(point.x, point.y, point.z);
-          colors.push(color.r, color.g, color.b);
-        }
+      const palette = (dry ? [0x996136, 0xba8d54, 0x865d3a, 0xc6a573] : [0x446537, 0x53743a, 0x659047, 0x3b602b]).map(hex => new THREE.Color(hex));
+      function triangle(a, b, c, ca, cb, cc) {
+        for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
+        for (const color of [ca, cb, cc]) colors.push(color.r, color.g, color.b);
       }
 
       for (let j = 0; j < 23; j++) {
@@ -71,16 +69,30 @@
           const span = Math.pow(Math.sin(t * Math.PI), 0.76) * (dry ? 0.53 : 0.72) * (0.79 + random() * 0.32);
           const bend = (dry ? 0.27 : 0.14) * (0.7 + random() * 0.6);
           const tip = root.clone().add(V(span * 0.85, -bend, span * side));
-          const middle = root.clone().lerp(tip, 0.46).add(V(0, 0.07, 0));
-          const width = span * (dry ? 0.125 : 0.15);
-          const front = middle.clone().add(V(width, -0.028, 0));
-          const back = middle.clone().add(V(-width, -0.036, 0));
           const color = palette[Math.floor(random() * palette.length)];
-          triangle(root, front, middle, color);
-          triangle(middle, front, tip, color);
-          const shade = color.clone().multiplyScalar(0.79);
-          triangle(root, middle, back, shade);
-          triangle(middle, tip, back, shade);
+          const width = span * (dry ? 0.118 : 0.142);
+          const rows = [];
+          // A folded, curved ribbon gives each leaflet a visible midrib and tapered tip.
+          // The original root, tip, and random sequence still determine the frond silhouette.
+          for (const t of [0, 0.17, 0.43, 0.69, 0.88, 1]) {
+            const center = root.clone().lerp(tip, t);
+            center.y += Math.sin(Math.PI * t) * span * (dry ? 0.065 : 0.13);
+            const breadth = Math.sin(Math.PI * t) ** 0.72 * width;
+            const sag = breadth * (0.37 + t * 0.28);
+            const left = center.clone().add(V(-breadth, -sag, side * breadth * 0.27));
+            const right = center.clone().add(V(breadth, -sag * 0.7, -side * breadth * 0.27));
+            rows.push([left, center, right]);
+          }
+          const dark = color.clone().multiplyScalar(0.79);
+          const vein = color.clone().multiplyScalar(1.25);
+          for (let k = 1; k < rows.length; k++) {
+            const [l0, c0, r0] = rows[k - 1];
+            const [l1, c1, r1] = rows[k];
+            triangle(l0, c0, l1, dark, vein, dark);
+            triangle(l1, c0, c1, dark, vein, vein);
+            triangle(c0, r0, c1, vein, color, vein);
+            triangle(c1, r0, r1, vein, color, color);
+          }
         }
       }
       const leaves = new THREE.BufferGeometry();
@@ -107,6 +119,41 @@
       });
     }
 
+    function palmTrunk(variant) {
+      const around = 36;
+      const rows = 156;
+      const coords = [];
+      const uv = [];
+      const colors = [];
+      const faces = [];
+      for (let j = 0; j <= rows; j++) {
+        const t = j / rows;
+        for (let k = 0; k <= around; k++) {
+          const u = k / around;
+          const angle = u * tau;
+          const grain = Math.sin(angle * 13 + t * 45 + variant) * 0.009;
+          const scar = Math.cos(t * Math.PI * 78 + Math.sin(angle * 4 + variant) * 0.85);
+          const base = 0.398 - t * 0.098 + 0.12 * Math.exp(-t * 18);
+          const radius = base + grain + Math.max(0, scar) * 0.023;
+          coords.push(Math.cos(angle) * radius, t * crownHeight, Math.sin(angle) * radius);
+          uv.push(u, t);
+          const shade = 0.78 + Math.sin(t * 11 + variant) * 0.063 + scar * 0.10;
+          colors.push(shade, shade * 0.97, shade * 0.94);
+          if (j < rows && k < around) {
+            const v = j * (around + 1) + k;
+            faces.push(v, v + around + 1, v + 1, v + 1, v + around + 1, v + around + 2);
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(coords, 3));
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.setIndex(faces);
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+
     function createTree(x, z, index) {
       const center = V(x, 0, z);
       const group = new THREE.Group();
@@ -121,29 +168,15 @@
       label.hidden = true;
       viewport.append(label);
       const tree = { index, center, group, fronds: [], label, cleared: 0, lemonade: station.position.clone().add(center) };
-      const rings = trunkColors.map(() => []);
-      for (let i = 0; i < 39; i++) {
-        const t = i / 38;
-        const y = (i + 0.5) * crownHeight / 39;
-        const radius = 0.4 - t * 0.105 + 0.14 * Math.exp(-i / 2.3);
-        rings[i % 4].push([y, radius, 0.172, i * 0.29]);
-        rings[i % 2 ? 2 : 1].push([y - 0.053, radius * 1.056, 0.04, i * 0.29]);
+      mesh(group, palmTrunk(index), trunkSurface);
+      const crown = mesh(group, crownGeometry, crownMaterial, 0, crownHeight + 0.06, 0);
+      crown.scale.set(0.9, 1.35, 0.9);
+      for (let i = 0; i < 13; i++) {
+        const angle = i * 2.399 + index;
+        const pod = mesh(group, crownGeometry, crownMaterial, Math.cos(angle) * 0.27, crownHeight + (i % 4) * 0.10 - 0.24, Math.sin(angle) * 0.27);
+        pod.scale.set(0.23, 0.43, 0.26);
+        pod.rotation.z = Math.sin(angle) * 0.45;
       }
-      const ring = new THREE.Object3D();
-      rings.forEach((instances, color) => {
-        const bark = new THREE.InstancedMesh(barkGeometry, trunkColors[color], instances.length);
-        instances.forEach(([y, radius, height, angle], i) => {
-          ring.position.y = y;
-          ring.scale.set(radius, height, radius);
-          ring.rotation.y = angle;
-          ring.updateMatrix();
-          bark.setMatrixAt(i, ring.matrix);
-        });
-        bark.castShadow = true;
-        bark.receiveShadow = true;
-        group.add(bark);
-      });
-      mesh(group, crownGeometry, crownMaterial, 0, crownHeight, 0).scale.y = 1.32;
       const offset = index * 0.36;
       for (let i = 0; i < startingUnhealthy; i++) {
         createFrond(tree, offset + Math.PI / 2 + i * tau / startingUnhealthy, 6.12 + (i % 2) * 0.25, 2.7 + random() * 0.58, true);

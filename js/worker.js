@@ -2,35 +2,94 @@
 
 // The player rig owns movement, limb animation, and the visible bundle.
 (() => {
-  const { V, up, tau, clamp, mix, material, mesh, alignBetween, bone } = PalmPruning;
+  const { V, up, tau, clamp, mix, material, mesh, alignBetween, bone, fabric, oval, rounded, shapedCloth, head } = PalmPruning;
 
   PalmPruning.createWorker = (scene, bundleCapacity) => {
     const worker = new THREE.Group();
     scene.add(worker);
-    const shirt = material(0x3d7485);
-    const denim = material(0x343f4a);
-    const boot = material(0x4a362c);
-    const skin = material(0xb78055);
-    const glove = material(0xd6a04f);
-    const hardhat = material(0xedb83b);
-    const metal = material(0xc0cbd0);
-    const grip = material(0x373b37);
-    const polePaint = material(0xeaa34c);
-    const torso = mesh(worker, new THREE.CapsuleGeometry(0.235, 0.32, 5, 12), shirt, 0, 1.28, 0);
-    torso.scale.set(1, 1, 0.64);
-    mesh(worker, new THREE.BoxGeometry(0.39, 0.22, 0.252), denim, 0, 0.91, 0);
-    mesh(worker, new THREE.CylinderGeometry(0.068, 0.078, 0.16, 10), skin, 0, 1.61, 0);
-    const head = mesh(worker, new THREE.SphereGeometry(0.147, 14, 11), skin, 0, 1.75, 0);
-    head.scale.set(0.91, 1.16, 1);
-    mesh(worker, new THREE.SphereGeometry(0.033, 7, 6), skin, 0, 1.73, 0.144);
-    mesh(worker, new THREE.SphereGeometry(0.173, 16, 10, 0, tau, 0, Math.PI / 2), hardhat, 0, 1.805, 0);
-    mesh(worker, new THREE.CylinderGeometry(0.184, 0.189, 0.028, 16), hardhat, 0, 1.805, 0.015);
+    const shirt = fabric(0x4d6464);
+    const denim = fabric(0x34404c);
+    const denimSeam = fabric(0x65737d);
+    const boot = new THREE.MeshStandardMaterial({ color: 0x493021, roughness: 0.64 });
+    const outsole = new THREE.MeshStandardMaterial({ color: 0x222323, roughness: 0.94 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xc68c63, roughness: 0.77 });
+    const glove = fabric(0xa67a43);
+    const vest = fabric(0xb86630, true);
+    const tape = new THREE.MeshStandardMaterial({ color: 0xdcc5a1, roughness: 0.44 });
+    const hardhat = new THREE.MeshStandardMaterial({ color: 0xe8a63a, roughness: 0.26 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xc1c8d2, roughness: 0.25, metalness: 0.79 });
+    const grip = fabric(0x292b27, true);
+    const polePaint = new THREE.MeshStandardMaterial({ color: 0xd8a448, roughness: 0.44, metalness: 0.26 });
+
+    const torso = shapedCloth(worker, vest, [
+      [0.95, 0], [0.95, 0.18], [1.11, 0.19], [1.28, 0.217],
+      [1.42, 0.238], [1.50, 0.225], [1.55, 0.12], [1.58, 0.075], [1.58, 0]
+    ], 0.71);
+    torso.rotation.y = 0.05;
+    rounded(worker, denim, 0, 0.935, 0, 0.37, 0.22, 0.255, 0.063);
+    shapedCloth(worker, grip, [[1.004, 0.193], [1.045, 0.192]], 0.73);
+    rounded(worker, metal, 0, 1.024, 0.146, 0.068, 0.047, 0.022, 0.006);
+    oval(worker, skin, 0, 1.59, -0.004, 0.070, 0.108, 0.067);
+    head(worker, skin);
+
+    // Reflective tape follows the vest contour without hiding the rig’s arm joints.
+    for (const side of [-1, 1]) {
+      for (const facing of [-1, 1]) {
+        const stripe = rounded(worker, tape, side * 0.103, 1.313, facing * 0.145, 0.034, 0.333, 0.014, 0.005);
+        stripe.rotation.z = -side * 0.09;
+        stripe.rotation.y = facing * side * 0.16;
+      }
+      rounded(worker, shirt, side * 0.122, 1.18, 0.165, 0.11, 0.087, 0.021, 0.009);
+      const backPocket = rounded(worker, denimSeam, side * 0.103, 0.928, -0.137, 0.098, 0.105, 0.012, 0.006);
+      backPocket.rotation.z = -side * 0.06;
+    }
+    shapedCloth(worker, tape, [[1.118, 0.198], [1.151, 0.202]], 0.76);
+
+    const shell = mesh(worker, new THREE.SphereGeometry(1, 36, 18, 0, tau, 0, Math.PI * 0.49), hardhat, 0, 1.817, -0.007);
+    shell.scale.set(0.119, 0.116, 0.137);
+    oval(worker, hardhat, 0, 1.82, 0.035, 0.124, 0.012, 0.177);
+    oval(worker, hardhat, 0, 1.907, -0.014, 0.032, 0.031, 0.088);
+    const visor = new THREE.MeshStandardMaterial({ color: 0x4d5753, roughness: 0.22, metalness: 0.20 });
+    for (const side of [-1, 1]) {
+      const lens = rounded(worker, visor, side * 0.048, 1.753, 0.114, 0.078, 0.033, 0.022, 0.009);
+      lens.rotation.y = side * 0.18;
+      rounded(worker, outsole, side * 0.086, 1.759, 0.058, 0.012, 0.011, 0.119, 0.004);
+    }
+    rounded(worker, outsole, 0, 1.756, 0.121, 0.025, 0.012, 0.014, 0.004);
+
+    function makeBoot() {
+      const shoe = new THREE.Group();
+      worker.add(shoe);
+      rounded(shoe, outsole, 0, 0.023, 0.026, 0.146, 0.043, 0.262, 0.019);
+      rounded(shoe, boot, 0, 0.057, 0.05, 0.137, 0.067, 0.228, 0.028);
+      oval(shoe, boot, 0, 0.103, -0.029, 0.064, 0.09, 0.077);
+      for (let i = 0; i < 4; i++) {
+        rounded(shoe, denimSeam, 0, 0.097 - i * 0.004, 0.018 + i * 0.019, 0.067, 0.009, 0.011, 0.004);
+      }
+      return shoe;
+    }
+
+    function makeGlove() {
+      const hand = new THREE.Group();
+      worker.add(hand);
+      oval(hand, glove, 0, 0, 0, 0.052, 0.063, 0.036);
+      for (let i = 0; i < 4; i++) {
+        oval(hand, glove, (i - 1.5) * 0.022, 0.035, 0.027, 0.014, 0.033, 0.019);
+      }
+      oval(hand, grip, 0.041, 0.001, 0.023, 0.02, 0.039, 0.022);
+      return hand;
+    }
+
     const limbs = [-1, 1].map(side => ({
       side,
-      thigh: bone(worker, 0.091, denim), shin: bone(worker, 0.077, denim),
-      boot: mesh(worker, new THREE.BoxGeometry(0.155, 0.135, 0.265), boot),
-      upperArm: bone(worker, 0.066, shirt), forearm: bone(worker, 0.049, skin),
-      hand: mesh(worker, new THREE.SphereGeometry(0.066, 9, 7), glove)
+      thigh: shapedCloth(worker, denim, [[-0.62, 0.074], [-0.49, 0.086], [-0.28, 0.098], [0.07, 0.104], [0.47, 0.109], [0.58, 0.072]]),
+      shin: shapedCloth(worker, denim, [[-0.59, 0.062], [-0.46, 0.068], [-0.20, 0.073], [0.12, 0.080], [0.44, 0.086], [0.58, 0.072]]),
+      knee: oval(worker, denim, 0, 0, 0, 0.080, 0.092, 0.083),
+      boot: makeBoot(),
+      upperArm: shapedCloth(worker, shirt, [[-0.60, 0.053], [-0.39, 0.057], [-0.13, 0.071], [0.30, 0.081], [0.60, 0.069]]),
+      forearm: shapedCloth(worker, skin, [[-0.52, 0.040], [-0.24, 0.047], [0.20, 0.056], [0.51, 0.049]]),
+      elbow: oval(worker, shirt, 0, 0, 0, 0.057, 0.065, 0.056),
+      hand: makeGlove()
     }));
     const shaft = bone(worker, 0.03, polePaint);
     const sleeve = bone(worker, 0.038, grip);
@@ -49,7 +108,7 @@
     sawShape.closePath();
     mesh(saw, new THREE.ExtrudeGeometry(sawShape, { depth: 0.019, bevelEnabled: false }), metal);
 
-    const pebble = new THREE.IcosahedronGeometry(1, 0);
+    const leafShape = new THREE.SphereGeometry(1, 12, 8);
     const bundle = new THREE.Group();
     bundle.position.set(0, 1.18, -0.3);
     worker.add(bundle);
@@ -59,8 +118,8 @@
       const x = (i - 1.5) * 0.13;
       alignBetween(bone(stick, 0.036, material(0xa47943)), V(x, -0.43, 0), V(x + 0.33, 0.63, -0.08));
       for (let j = 0; j < 3; j++) {
-        const leaf = mesh(stick, pebble, material(0xab7e43), x + 0.09 + j * 0.10, -0.02 + j * 0.19, -0.04, false);
-        leaf.scale.set(0.21, 0.047, 0.1);
+        const leaf = mesh(stick, leafShape, material(0xab7e43), x + 0.09 + j * 0.10, -0.02 + j * 0.19, -0.04, false);
+        leaf.scale.set(0.21, 0.018, 0.065);
         leaf.rotation.z = j * 0.4 - 0.7;
       }
     }
@@ -140,13 +199,16 @@
         const knee = V(side * 0.13, 0.51, 0.075 + swing * 0.12);
         alignBetween(limb.thigh, V(side * 0.115, 0.92, 0), knee);
         alignBetween(limb.shin, knee, ankle);
+        limb.knee.position.copy(knee);
         limb.boot.position.copy(ankle).add(V(0, -0.063, 0.049));
         const hand = side > 0 ? upperHand : lowerHand;
         const shoulder = V(side * 0.23, 1.49, 0.015);
         const elbow = shoulder.clone().lerp(hand, 0.5).add(V(side * 0.11, -0.17, 0.08));
         alignBetween(limb.upperArm, shoulder, elbow);
         alignBetween(limb.forearm, elbow, hand);
+        limb.elbow.position.copy(elbow);
         limb.hand.position.copy(hand);
+        limb.hand.quaternion.copy(saw.quaternion);
       }
     }
 

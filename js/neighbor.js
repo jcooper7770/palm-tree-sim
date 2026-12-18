@@ -2,37 +2,49 @@
 
 // Tim’s visit schedule, complaints, dialogue, and walk animation.
 (() => {
-  const { $, V, up, tau, mesh, block, material, alignBetween, bone } = PalmPruning;
+  const { $, V, up, tau, mesh, block, material, alignBetween, bone, fabric, oval, rounded, shapedCloth, head } = PalmPruning;
 
   PalmPruning.createNeighbor = (scene, onComplaint) => {
     const charcoal = material(0x3b4f50);
     const tim = new THREE.Group();
     const timHome = V(14.7, 0, 5.7);
     scene.add(tim);
-    const cardigan = material(0x8f594d);
-    const timPants = material(0x675c50);
-    const timSkin = material(0xd9a37f);
-    const hair = material(0xe7e4dc);
-    const glasses = material(0x4b443f);
-    const cane = material(0x80613e);
-    const timTorso = mesh(tim, new THREE.CapsuleGeometry(0.205, 0.30, 5, 12), cardigan, 0, 1.15, 0);
-    timTorso.scale.z = 0.66;
-    timTorso.rotation.x = 0.13;
-    const timHead = mesh(tim, new THREE.SphereGeometry(0.14, 14, 11), timSkin, 0, 1.58, 0.065);
-    timHead.scale.y = 1.14;
-    mesh(tim, new THREE.SphereGeometry(0.144, 14, 10, 0, tau, 0, Math.PI * 0.43), hair, 0, 1.615, 0.057);
-    block(tim, glasses, 0, 1.61, 0.196, 0.046, 0.022, 0.022);
-    for (const side of [-1, 1]) {
-      mesh(tim, new THREE.TorusGeometry(0.045, 0.008, 6, 11), glasses, side * 0.057, 1.604, 0.196);
-      const arm = bone(tim, 0.057, cardigan);
-      alignBetween(arm, V(side * 0.19, 1.33, 0), V(side * 0.24, 0.93, 0.13));
-      mesh(tim, new THREE.SphereGeometry(0.048, 8, 7), timSkin, side * 0.24, 0.93, 0.13);
+    const cardigan = fabric(0x796554, true);
+    const timPants = fabric(0x777366);
+    const timSkin = new THREE.MeshStandardMaterial({ color: 0xd3a782, roughness: 0.82 });
+    const oxford = fabric(0xa5b1ac);
+    const glasses = new THREE.MeshStandardMaterial({ color: 0x39312a, metalness: 0.47, roughness: 0.32 });
+    const cane = new THREE.MeshStandardMaterial({ color: 0x62442f, roughness: 0.52 });
+    const torso = shapedCloth(tim, cardigan, [
+      [0.90, 0], [0.90, 0.178], [1.08, 0.206], [1.23, 0.189],
+      [1.38, 0.208], [1.43, 0.144], [1.49, 0.075], [1.49, 0]
+    ], 0.71);
+    torso.rotation.x = 0.065;
+    oval(tim, timSkin, 0, 1.45, 0.035, 0.071, 0.089, 0.068);
+    const timHead = head(tim, timSkin, true);
+    timHead.position.set(0, -0.153, 0.035);
+    rounded(tim, timPants, 0, 0.855, 0, 0.337, 0.205, 0.227, 0.055);
+    rounded(tim, oxford, 0, 1.377, 0.131, 0.083, 0.16, 0.028, 0.012);
+    rounded(tim, cardigan, 0, 1.135, 0.150, 0.035, 0.35, 0.025, 0.012);
+    for (let i = 0; i < 4; i++) {
+      oval(tim, cane, 0.005, 1.266 - i * 0.088, 0.169, 0.011, 0.011, 0.006);
     }
-    const caneShaft = bone(tim, 0.028, cane);
+    for (const side of [-1, 1]) {
+      const frame = mesh(timHead, new THREE.TorusGeometry(0.035, 0.004, 9, 28), glasses, side * 0.052, 1.752, 0.126);
+      frame.scale.y = 0.78;
+      rounded(timHead, glasses, side * 0.081, 1.763, 0.077, 0.008, 0.008, 0.102, 0.003);
+      const arm = shapedCloth(tim, cardigan, [[-0.55, 0.051], [-0.37, 0.058], [0.22, 0.067], [0.53, 0.059]], 0.94);
+      alignBetween(arm, V(side * 0.19, 1.33, 0), V(side * 0.24, 0.93, 0.13));
+      oval(tim, timSkin, side * 0.24, 0.93, 0.13, 0.043, 0.055, 0.035);
+    }
+    rounded(timHead, glasses, 0, 1.759, 0.13, 0.034, 0.007, 0.012, 0.003);
+    const caneShaft = bone(tim, 0.019, cane);
     alignBetween(caneShaft, V(0.28, 0.07, 0.25), V(0.24, 0.94, 0.13));
+    rounded(tim, cane, 0.24, 0.955, 0.15, 0.041, 0.038, 0.148, 0.018);
     const timLegs = [-1, 1].map(side => ({
-      side, leg: bone(tim, 0.081, timPants),
-      shoe: block(tim, charcoal, 0, 0, 0, 0.15, 0.11, 0.23)
+      side,
+      leg: shapedCloth(tim, timPants, [[-0.56, 0.066], [-0.42, 0.072], [-0.15, 0.077], [0.31, 0.089], [0.56, 0.080]], 0.88),
+      shoe: rounded(tim, charcoal, 0, 0, 0, 0.139, 0.104, 0.241, 0.036)
     }));
 
     const complaintLimit = 4;
