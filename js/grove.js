@@ -378,6 +378,10 @@
       if (controls.orbiting) return null;
       const { pointer } = controls;
       // Keep the active stem selected while the pointer drifts over nearby leaves.
+      if (controls.phone && !controls.aimRequested) {
+        const target = controls.touchTarget;
+        return target && !detached(target) ? target : null;
+      }
       if (controls.locked) {
         if (detached(controls.locked)) return null;
         if (view.screenPoint(controls.locked.stem).distanceTo(pointer) <= 44) return controls.locked;
@@ -391,6 +395,10 @@
         if (distance > radius || crossesTrunk(view.camera.position, frond.stem)) continue;
         radius = distance;
         selected = frond;
+      }
+      if (controls.phone) {
+        controls.touchTarget = selected;
+        controls.aimRequested = false;
       }
       return selected;
     }

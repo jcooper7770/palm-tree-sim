@@ -148,11 +148,12 @@
   }
 
   function hintFor(selected, reach, byLemonade) {
+    const use = controls.phone ? 'Tap Use' : 'Press E';
     if (levelTime < drankUntil) return 'Lemonade break · energy full';
-    if (byLemonade && energy < maxEnergy()) return 'Press E to drink lemonade and refill your energy.';
+    if (byLemonade && energy < maxEnergy()) return use + ' to drink lemonade and refill your energy.';
     if (exhausted) return 'Out of energy. Stand still to recover, or visit the lemonade by the nearest palm.';
-    if (cleanup.carried && cleanup.nearBin(worker.position)) return 'Press E to empty your bundle into the yard-waste bin.';
-    if (cleanup.carried < bundleCapacity && cleanup.nearbyLitter(grove.fronds, worker.position)) return 'Press E to pick up the fallen frond.';
+    if (cleanup.carried && cleanup.nearBin(worker.position)) return use + ' to empty your bundle into the yard-waste bin.';
+    if (cleanup.carried < bundleCapacity && cleanup.nearbyLitter(grove.fronds, worker.position)) return use + ' to pick up the fallen frond.';
     const quotaCut = grove.removed >= level().goal;
     if (cleanup.carried === bundleCapacity || (quotaCut && cleanup.carried)) {
       return 'Take your bundle to the yard-waste bin at the front of the lawn.';
@@ -161,8 +162,9 @@
       return grove.landed < grove.removed ? 'Let the last frond land.' : 'Pick up the fallen fronds and take them to the bin.';
     }
     if (!selected && !grove.unhealthy) return 'More fronds are drying. Clear the fallen fronds while you wait.';
-    if (!selected) return 'Aim at the base of a brown frond.';
+    if (!selected) return controls.phone ? 'Tap a brown stem to aim. Drag the yard to orbit.' : 'Aim at the base of a brown frond.';
     if (!selected.dry) return 'Aim at a brown frond to prune it.';
+    if (controls.phone) return reach || 'Hold Saw to cut.';
     return reach || (selected.phase === 'hanging' ? 'Hold left mouse to finish the cut.' : 'Hold left mouse button to saw.');
   }
 

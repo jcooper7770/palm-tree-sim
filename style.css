@@ -134,3 +134,99 @@ dialog form { display: flex; gap: 8px; margin-top: 18px; }
 
 .palm-label { opacity: .88; }
 .palm-label.cleared { color: #bde19b; }
+
+/* The JavaScript viewport query activates this layout in portrait or landscape. */
+.phone-layout {
+  --phone-left: max(8px, env(safe-area-inset-left));
+  --phone-right: max(8px, env(safe-area-inset-right));
+  --phone-top: max(8px, env(safe-area-inset-top));
+  --phone-bottom: max(8px, env(safe-area-inset-bottom));
+  --touch-button: clamp(42px, 12vw, 51px);
+}
+.phone-layout .controls,
+.phone-layout .status h1,
+.phone-layout .complaint-rule { display: none; }
+.phone-layout .status {
+  left: var(--phone-left);
+  top: var(--phone-top);
+  padding: 6px 9px;
+  line-height: 1.2;
+}
+.phone-layout .status p,
+.phone-layout .count,
+.phone-layout .energy { font-size: 11px; }
+.phone-layout .count,
+.phone-layout .cleanup,
+.phone-layout .energy,
+.phone-layout .complaints { margin-top: 3px; }
+.phone-layout .energy { gap: 2px 7px; }
+.phone-layout .energy progress { height: 5px; }
+.phone-layout .actions {
+  top: var(--phone-top);
+  right: var(--phone-right);
+  bottom: auto;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 42%;
+}
+.phone-layout .actions button { min-height: 34px; padding: 3px 7px; font-size: 11px; }
+.phone-layout .hint {
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--phone-bottom) + var(--touch-button) * 2 + 11px);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.phone-layout .world-label { padding: 2px 4px; font-size: 10px; }
+.phone-layout .target-label { padding: 4px 6px; }
+
+.touch-controls { display: none; }
+.phone-layout .touch-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: absolute;
+  left: var(--phone-left);
+  right: var(--phone-right);
+  bottom: var(--phone-bottom);
+  pointer-events: none;
+}
+.touch-walk,
+.touch-tools {
+  display: grid;
+  gap: 4px;
+}
+.touch-walk { grid-template-columns: repeat(3, var(--touch-button)); }
+.touch-walk [data-direction="KeyW"] { grid-area: 1 / 2; }
+.touch-walk [data-direction="KeyA"] { grid-area: 2 / 1; }
+.touch-walk [data-direction="KeyS"] { grid-area: 2 / 2; }
+.touch-walk [data-direction="KeyD"] { grid-area: 2 / 3; }
+.touch-tools {
+  grid-template-columns: repeat(2, minmax(var(--touch-button), 1fr));
+  min-width: calc(var(--touch-button) * 2 + 16px);
+}
+.touch-controls button {
+  min-height: var(--touch-button);
+  padding: 3px 8px;
+  touch-action: none;
+  pointer-events: auto;
+  user-select: none;
+  background: #191e18db;
+}
+.touch-walk button,
+.touch-tools [data-zoom] { font-size: 19px; }
+.touch-controls button.holding,
+.touch-controls button:active { background: #584b2e; border-color: var(--accent); }
+#touch-saw { color: var(--accent); }
+.phone-layout dialog { max-width: calc(100% - 26px); max-height: calc(100% - 26px); }
+
+@media (orientation: landscape) {
+  .phone-layout .hint {
+    bottom: var(--phone-bottom);
+    max-width: calc(100% - 365px);
+  }
+}

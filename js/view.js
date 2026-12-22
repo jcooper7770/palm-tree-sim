@@ -83,6 +83,8 @@
     function resize() {
       renderer.setSize(viewport.clientWidth, viewport.clientHeight);
       camera.aspect = viewport.clientWidth / viewport.clientHeight;
+      // Leave room for the touch buttons below the player on narrow portrait screens.
+      camera.fov = viewport.clientWidth <= 600 && camera.aspect < 1 ? 51 : 43;
       camera.updateProjectionMatrix();
     }
 

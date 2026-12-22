@@ -11,6 +11,8 @@ python3 -m http.server 1234
 
 You can also open `index.html` directly in a browser with WebGL enabled. All gameplay assets are local.
 
+On phone-sized screens, use the arrows to walk, tap a frond stem to aim, and hold **Saw** to cut. Drag the yard to orbit, use **−** and **+** to zoom, and tap **Use** to pick up fronds, drop them at the bin, or drink lemonade.
+
 ## Code map
 
 - `game.js` wires the systems together and owns level progression, stamina, and the frame loop.

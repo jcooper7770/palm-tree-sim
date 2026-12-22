@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16392e">
 <title>Palm Pruning Simulator</title>
 <link rel="stylesheet" href="style.css">
@@ -58,6 +58,20 @@
       <dt>R</dt><dd>Restart level</dd>
     </dl>
   </details>
+  <div id="touch-controls" class="touch-controls" hidden>
+    <div class="touch-walk" role="group" aria-label="Walk">
+      <button type="button" data-direction="KeyW" aria-label="Walk forward">↑</button>
+      <button type="button" data-direction="KeyA" aria-label="Walk left">←</button>
+      <button type="button" data-direction="KeyS" aria-label="Walk back">↓</button>
+      <button type="button" data-direction="KeyD" aria-label="Walk right">→</button>
+    </div>
+    <div class="touch-tools" role="group" aria-label="Actions and zoom">
+      <button type="button" data-zoom="1.5" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="-1.5" aria-label="Zoom in">+</button>
+      <button type="button" id="touch-use">Use</button>
+      <button type="button" id="touch-saw">Saw</button>
+    </div>
+  </div>
   <div id="target" hidden>
     <span class="reticle"></span>
     <div class="target-label">
